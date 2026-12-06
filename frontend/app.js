@@ -4,10 +4,21 @@ let trafficCharts = {};
 let metadata = null;
 
 document.addEventListener("DOMContentLoaded", async () => {
+
+    console.log("PulseTrafficAI initialization started.");
+
+    // Phase 1: Traffic prediction
     setDefaultDateTime();
     setupEventListeners();
     updateIncidentUI();
     await loadMetadata();
+
+    // Phase 2: Emergency service management
+    setupEmergencyEvents();
+    loadEmergencyLocations();
+    refreshEmergencyData();
+
+    console.log("PulseTrafficAI initialization completed.");
 });
 
 function setDefaultDateTime() {
@@ -73,6 +84,13 @@ function setupEventListeners() {
     const predictButton =
         document.getElementById("predictButton");
 
+    const trafficTab =
+    document.getElementById("trafficTab");
+
+    const emergencyTab =
+        document.getElementById("emergencyTab");
+
+
     if (locationSelect) {
         locationSelect.addEventListener(
             "change",
@@ -107,6 +125,58 @@ function setupEventListeners() {
             predictTraffic
         );
     }
+
+    if (trafficTab) {
+        trafficTab.addEventListener("click", () => {
+            showPhase("traffic");
+        });
+    }
+
+    if (emergencyTab) {
+        emergencyTab.addEventListener("click", () => {
+            showPhase("emergency");
+        });
+    }
+
+}
+
+function showPhase(phase) {
+
+    const trafficSections = [
+        document.querySelector(".prediction-card"),
+        document.querySelector(".model-card"),
+        document.getElementById("predictionResults")
+    ];
+
+    const emergencySection =
+        document.getElementById("emergencySection");
+
+    const tabs = {
+        traffic: document.getElementById("trafficTab"),
+        emergency: document.getElementById("emergencyTab")
+    };
+
+    // Phase 1
+    trafficSections.forEach(section => {
+        if (section) {
+            section.style.display =
+                phase === "traffic" ? "block" : "none";
+        }
+    });
+
+    // Phase 2: Includes all four sections
+    if (emergencySection) {
+        emergencySection.style.display =
+            phase === "emergency" ? "block" : "none";
+    }
+
+    // Active tab styling
+    Object.entries(tabs).forEach(([key, tab]) => {
+        if (tab) {
+            tab.classList.toggle("active", key === phase);
+        }
+    });
+
 }
 
 function updateIncidentUI() {
@@ -732,16 +802,11 @@ function updateIncidentResultInformation(
     }
 
     /*
-     * Display only the three UI fields
-     * that we decided to expose:
-     *
+     * Display only the three UI fields:
      * 1. Incident Type
      * 2. Description
      * 3. Holiday
-     *
-     * Incident Time, Position and Duration
-     * remain hidden from the UI.
-     */
+    */
     setText(
         "incidentResultType",
         incidentInformation.incident_type ||
@@ -1315,3 +1380,1347 @@ function hideError() {
             "none";
     }
 }
+
+// ============================================================
+// PULSETRAFFIC AI - APPLICATION INITIALIZATION
+// ============================================================
+
+function initializePulseTrafficUI() {
+
+    console.log("PulseTrafficAI initialization started.");
+
+    // Initialize navigation tabs.
+    setupPhaseTabs();
+
+    // Initialize emergency management events.
+    setupEmergencyEvents();
+
+    // Load emergency data.
+    loadEmergencyLocations();
+
+    refreshEmergencyData();
+
+    console.log("PulseTrafficAI initialization completed.");
+}
+
+
+// Handle both normal and already-loaded document states.
+if (document.readyState === "loading") {
+
+    document.addEventListener(
+        "DOMContentLoaded",
+        initializePulseTrafficUI,
+        { once: true }
+    );
+
+} else {
+
+    initializePulseTrafficUI();
+
+}
+
+
+function setupPhaseTabs() {
+
+    const trafficTab = document.getElementById("trafficTab");
+    const emergencyTab = document.getElementById("emergencyTab");
+    const journeyTab = document.getElementById("journeyTab");
+
+    const emergencySection =
+        document.getElementById("emergencySection");
+
+    const journeySection =
+        document.getElementById("emergencyJourneySection");
+
+
+    if (
+        !trafficTab ||
+        !emergencyTab ||
+        !journeyTab ||
+        !emergencySection ||
+        !journeySection
+    ) {
+        console.error(
+            "Navigation initialization failed. Required elements are missing.",
+            {
+                trafficTab,
+                emergencyTab,
+                journeyTab,
+                emergencySection,
+                journeySection
+            }
+        );
+
+        return;
+    }
+
+
+    console.log("Initializing three-tab navigation.");
+
+
+    const tabs = {
+        traffic: trafficTab,
+        emergency: emergencyTab,
+        journey: journeyTab
+    };
+
+
+    function showTab(tabName) {
+
+        const isTraffic = tabName === "traffic";
+        const isEmergency = tabName === "emergency";
+        const isJourney = tabName === "journey";
+
+
+        document.querySelectorAll(".page-container > section")
+            .forEach(section => {
+
+                if (section.id === "emergencySection") {
+
+                    section.style.display =
+                        isEmergency ? "block" : "none";
+
+                } else if (
+                    section.id === "emergencyJourneySection"
+                ) {
+
+                    section.style.display =
+                        isJourney ? "block" : "none";
+
+                } else {
+
+                    section.style.display =
+                        isTraffic ? "" : "none";
+                }
+            });
+
+
+        Object.entries(tabs).forEach(([name, button]) => {
+
+            button.classList.toggle(
+                "active",
+                name === tabName
+            );
+
+            button.setAttribute(
+                "aria-selected",
+                name === tabName ? "true" : "false"
+            );
+        });
+
+
+        console.log("Active tab:", tabName);
+
+
+        if (isEmergency) {
+
+            loadEmergencyLocations();
+            refreshEmergencyData();
+
+        } else if (isJourney) {
+
+            refreshEmergencyData();
+
+            window.dispatchEvent(
+                new CustomEvent("pulse:journey-tab-opened")
+            );
+        }
+    }
+
+
+    trafficTab.addEventListener(
+        "click",
+        () => showTab("traffic")
+    );
+
+    emergencyTab.addEventListener(
+        "click",
+        () => showTab("emergency")
+    );
+
+    journeyTab.addEventListener(
+        "click",
+        () => showTab("journey")
+    );
+
+
+    showTab("traffic");
+
+    console.log("Three-tab navigation initialized successfully.");
+}
+
+    function showTab(tabName) {
+        const isTraffic = tabName === "traffic";
+        const isEmergency = tabName === "emergency";
+        const isJourney = tabName === "journey";
+
+        document.querySelectorAll(".page-container > section")
+            .forEach(section => {
+
+                if (section.id === "emergencySection") {
+                    section.style.display =
+                        isEmergency ? "block" : "none";
+
+                } else if (
+                    section.id === "emergencyJourneySection"
+                ) {
+                    section.style.display =
+                        isJourney ? "block" : "none";
+
+                } else {
+                    section.style.display =
+                        isTraffic ? "" : "none";
+                }
+            });
+
+        Object.entries(tabs).forEach(([name, button]) => {
+            button.classList.toggle(
+                "active",
+                name === tabName
+            );
+
+            button.setAttribute(
+                "aria-selected",
+                name === tabName ? "true" : "false"
+            );
+        });
+
+        if (isEmergency) {
+            loadEmergencyLocations();
+            refreshEmergencyData();
+
+        } else if (isJourney) {
+            refreshEmergencyData();
+
+            window.dispatchEvent(
+                new CustomEvent("pulse:journey-tab-opened")
+            );
+        }
+    }
+
+    trafficTab.addEventListener(
+        "click",
+        () => showTab("traffic")
+    );
+
+    emergencyTab.addEventListener(
+        "click",
+        () => showTab("emergency")
+    );
+
+    journeyTab.addEventListener(
+        "click",
+        () => showTab("journey")
+    );
+
+    showTab("traffic");
+
+
+
+function setupEmergencyEvents() {
+    document.getElementById("createIncidentButton")
+        ?.addEventListener("click", createEmergencyRequest);
+
+    document.getElementById("registerAmbulanceButton")
+        ?.addEventListener("click", registerEmergencyAmbulance);
+
+    document.getElementById("refreshEmergencyButton")
+        ?.addEventListener("click", refreshEmergencyData);
+
+    // Phase 2: normal traffic forecast for Sensors A, B and C.
+    document.getElementById("phase2PredictionButton")
+        ?.addEventListener("click", predictPhase2NormalTraffic);
+
+    setPhase2DefaultDateTime();
+}
+
+
+function emergencyMessage(message, isError = false) {
+    const element = document.getElementById("emergencyMessage");
+
+    if (!element) return;
+
+    element.textContent = message;
+    element.className = isError
+        ? "emergency-message error"
+        : "emergency-message success";
+
+    element.style.display = "block";
+}
+
+
+async function emergencyApi(path, options = {}) {
+    const response = await fetch(`${API_BASE}/api/v1/emergency${path}`, {
+        ...options,
+        headers: {
+            "Content-Type": "application/json",
+            ...(options.headers || {})
+        }
+    });
+
+    const data = await response.json().catch(() => ({}));
+
+    if (!response.ok) {
+        throw new Error(
+            data.detail || `Request failed (${response.status})`
+        );
+    }
+
+    return data;
+}
+
+
+async function loadEmergencyLocations() {
+    const select = document.getElementById("emSensor");
+
+    if (!select) return;
+
+    try {
+        const data = await emergencyApi(
+            `/locations?location=${encodeURIComponent(
+                document.getElementById("emLocation").value
+            )}`
+        );
+
+        select.innerHTML = "";
+
+        data.sensors.forEach(sensor => {
+            const option = document.createElement("option");
+
+            option.value = sensor.node;
+            option.textContent =
+                `${sensor.node} - ${sensor.name} ` +
+                `(${sensor.station_id || sensor.node})`;
+
+            select.appendChild(option);
+        });
+
+        if (data.sensors.length === 0) {
+            select.innerHTML = '<option value="">No sensors available</option>';
+        }
+
+    } catch (error) {
+        select.innerHTML = '<option value="">Unable to load sensors</option>';
+        emergencyMessage(error.message, true);
+    }
+}
+
+
+async function createEmergencyRequest() {
+    const description =
+        document.getElementById("emDescription").value.trim();
+
+    const sensorValue =
+        document.getElementById("emSensor").value;
+
+    if (!description || !sensorValue) {
+        emergencyMessage(
+            "Enter an incident description and select a sensor location.",
+            true
+        );
+        return;
+    }
+
+    const button = document.getElementById("createIncidentButton");
+    button.disabled = true;
+
+    try {
+        const result = await emergencyApi("/requests", {
+            method: "POST",
+            body: JSON.stringify({
+                incident_type:
+                    document.getElementById("emIncidentType").value,
+                description,
+                severity:
+                    document.getElementById("emSeverity").value,
+                location:
+                    document.getElementById("emLocation").value,
+                sensor_node: Number(sensorValue)
+            })
+        });
+
+        emergencyMessage(
+            `Emergency request #${result.request_id} created. ` +
+            `Status: ${result.status}.`
+        );
+
+        document.getElementById("emDescription").value = "";
+
+        await refreshEmergencyData();
+
+    } catch (error) {
+        emergencyMessage(error.message, true);
+    } finally {
+        button.disabled = false;
+    }
+}
+
+
+async function registerEmergencyAmbulance() {
+    const driverName =
+        document.getElementById("emDriverName").value.trim();
+
+    const vehicleNumber =
+        document.getElementById("emVehicleNumber").value.trim();
+
+    const phone =
+        document.getElementById("emPhone").value.trim();
+
+    if (!driverName || !vehicleNumber) {
+        emergencyMessage(
+            "Enter the driver name and vehicle number.",
+            true
+        );
+        return;
+    }
+
+    const button =
+        document.getElementById("registerAmbulanceButton");
+
+    button.disabled = true;
+
+    try {
+        const result = await emergencyApi("/ambulances", {
+            method: "POST",
+            body: JSON.stringify({
+                driver_name: driverName,
+                vehicle_number: vehicleNumber,
+                phone: phone || null
+            })
+        });
+
+        emergencyMessage(
+            `Ambulance ${result.vehicle_number} registered. Duty is OFF.`
+        );
+
+        document.getElementById("emDriverName").value = "";
+        document.getElementById("emVehicleNumber").value = "";
+        document.getElementById("emPhone").value = "";
+
+        await refreshEmergencyData();
+
+    } catch (error) {
+        emergencyMessage(error.message, true);
+    } finally {
+        button.disabled = false;
+    }
+}
+
+
+async function toggleAmbulanceDuty(ambulanceId, currentStatus) {
+    const dutyOn = currentStatus !== "ON";
+
+    try {
+        await emergencyApi(
+            `/ambulances/${ambulanceId}/duty?duty_on=${dutyOn}`,
+            { method: "PATCH" }
+        );
+
+        emergencyMessage(
+            `Ambulance #${ambulanceId} duty is now ${dutyOn ? "ON" : "OFF"}.`
+        );
+
+        await refreshEmergencyData();
+
+    } catch (error) {
+        emergencyMessage(error.message, true);
+    }
+}
+
+
+async function acceptEmergencyRequest(requestId, ambulanceId) {
+    try {
+        const result = await emergencyApi(
+            `/requests/${requestId}/accept?ambulance_id=${ambulanceId}`,
+            { method: "POST" }
+        );
+
+        emergencyMessage(
+            `Request #${result.request_id} assigned to ambulance #${result.ambulance_id}.`
+        );
+
+        await refreshEmergencyData();
+
+    } catch (error) {
+        emergencyMessage(error.message, true);
+    }
+}
+
+
+async function refreshEmergencyData() {
+    try {
+        const [requestData, ambulanceData] = await Promise.all([
+            emergencyApi("/requests"),
+            emergencyApi("/ambulances")
+        ]);
+
+        window.emergencyAmbulances = ambulanceData.ambulances || [];
+
+        renderEmergencyRequests(requestData.requests || []);
+        renderEmergencyAmbulances(window.emergencyAmbulances);
+
+    } catch (error) {
+        emergencyMessage(error.message, true);
+    }
+}
+
+
+function renderEmergencyAmbulances(ambulances) {
+    const tbody = document.getElementById("ambulanceTableBody");
+
+    if (!tbody) return;
+
+    tbody.replaceChildren();
+
+    if (ambulances.length === 0) {
+        const row = tbody.insertRow();
+        const cell = row.insertCell();
+
+        cell.colSpan = 5;
+        cell.textContent = "No ambulances registered yet.";
+        return;
+    }
+
+    ambulances.forEach(ambulance => {
+        const row = tbody.insertRow();
+
+        [
+            ambulance.id,
+            ambulance.driver_name,
+            ambulance.vehicle_number,
+            ambulance.duty_status
+        ].forEach(value => {
+            row.insertCell().textContent = value ?? "--";
+        });
+
+        const actionCell = row.insertCell();
+
+        if (ambulance.duty_status === "BUSY") {
+
+            actionCell.textContent = "Handling Emergency";
+
+        } else {
+
+            const button = document.createElement("button");
+
+            button.type = "button";
+            button.className = "small-action-button";
+
+            button.textContent =
+                ambulance.duty_status === "ON"
+                    ? "Switch OFF"
+                    : "Switch ON";
+
+            button.addEventListener("click", () => {
+                toggleAmbulanceDuty(
+                    ambulance.id,
+                    ambulance.duty_status
+                );
+            });
+
+            actionCell.appendChild(button);
+        }
+    });
+}
+
+
+function renderEmergencyRequests(requests) {
+    const tbody = document.getElementById("emergencyRequestsBody");
+
+    if (!tbody) return;
+
+    tbody.replaceChildren();
+
+    if (requests.length === 0) {
+        const row = tbody.insertRow();
+        const cell = row.insertCell();
+
+        cell.colSpan = 7;
+        cell.textContent = "No emergency requests yet.";
+        return;
+    }
+
+    requests.forEach(request => {
+        const row = tbody.insertRow();
+
+        [
+            request.id,
+            request.incident_type,
+            request.severity,
+            `${request.location} / Sensor ${request.sensor_node}`,
+            request.status,
+            request.assigned_ambulance_id
+                ? `Ambulance #${request.assigned_ambulance_id}`
+                : "--"
+        ].forEach(value => {
+            row.insertCell().textContent = value ?? "--";
+        });
+
+        const actionCell = row.insertCell();
+
+        if (request.status === "PENDING") {
+            const select = document.createElement("select");
+            select.setAttribute("aria-label", "Available ambulance");
+
+            const availableAmbulances = window.emergencyAmbulances || [];
+
+            availableAmbulances
+                .filter(ambulance => ambulance.duty_status === "ON")
+                .forEach(ambulance => {
+                    const option = document.createElement("option");
+
+                    option.value = ambulance.id;
+                    option.textContent =
+                        `#${ambulance.id} ${ambulance.vehicle_number}`;
+
+                    select.appendChild(option);
+                });
+
+            const button = document.createElement("button");
+
+            button.type = "button";
+            button.className = "small-action-button";
+            button.textContent = "Accept";
+
+            button.disabled = select.options.length === 0;
+
+            button.addEventListener("click", () => {
+                acceptEmergencyRequest(
+                    request.id,
+                    Number(select.value)
+                );
+            });
+
+            actionCell.append(select, button);
+
+        } else {
+            actionCell.textContent = "Assigned";
+        }
+    });
+}
+
+// ============================================================
+// PHASE 2: NORMAL TRAFFIC PREDICTION
+// ============================================================
+
+let phase2NormalTrafficChart = null;
+
+
+// ------------------------------------------------------------
+// 1. DEFAULT DATE AND TIME
+// ------------------------------------------------------------
+
+function setPhase2DefaultDateTime() {
+
+    const now = new Date();
+
+    const dateInput =
+        document.getElementById("phase2PredictionDate");
+
+    const timeInput =
+        document.getElementById("phase2PredictionTime");
+
+    if (dateInput) {
+        dateInput.value = formatDateInput(now);
+    }
+
+    if (timeInput) {
+        timeInput.value = formatTimeInput(now);
+    }
+}
+
+
+// ------------------------------------------------------------
+// 2. NORMAL TRAFFIC PREDICTION API
+// ------------------------------------------------------------
+
+async function predictPhase2NormalTraffic() {
+
+    const date =
+        document.getElementById("phase2PredictionDate")?.value;
+
+    const time =
+        document.getElementById("phase2PredictionTime")?.value;
+
+    const location =
+        document.getElementById("phase2Location")?.value;
+
+    const sensorA =
+        document.getElementById("phase2SensorA")?.value;
+
+    const sensorB =
+        document.getElementById("phase2SensorB")?.value;
+
+    const sensorC =
+        document.getElementById("phase2SensorC")?.value;
+
+    if (
+        !date ||
+        !time ||
+        !location ||
+        sensorA === "" ||
+        sensorB === "" ||
+        sensorC === ""
+    ) {
+        phase2PredictionMessage(
+            "Please provide the date, time, region and all three sensor IDs.",
+            true
+        );
+
+        return;
+    }
+
+    const nodeA = Number(sensorA);
+    const nodeB = Number(sensorB);
+    const nodeC = Number(sensorC);
+
+    if (
+        !Number.isInteger(nodeA) ||
+        !Number.isInteger(nodeB) ||
+        !Number.isInteger(nodeC) ||
+        nodeA < 0 ||
+        nodeB < 0 ||
+        nodeC < 0
+    ) {
+        phase2PredictionMessage(
+            "Sensor IDs must be valid non-negative integers.",
+            true
+        );
+
+        return;
+    }
+
+    if (
+        nodeA === nodeB ||
+        nodeA === nodeC ||
+        nodeB === nodeC
+    ) {
+        phase2PredictionMessage(
+            "Please select three different sensor IDs.",
+            true
+        );
+
+        return;
+    }
+
+    const requestBody = {
+        location: location,
+        prediction_date: date,
+        prediction_time: time,
+        sensor_a: nodeA,
+        sensor_b: nodeB,
+        sensor_c: nodeC
+    };
+
+    const button =
+        document.getElementById("phase2PredictionButton");
+
+    if (button) {
+        button.disabled = true;
+        button.textContent = "Generating Forecast...";
+    }
+
+    phase2PredictionMessage(
+        "Generating normal traffic predictions for Sensors A, B and C...",
+        false
+    );
+
+    console.log(
+        "Phase 2 prediction request:",
+        requestBody
+    );
+
+    try {
+
+        const response = await fetch(
+            `${API_BASE}/api/v1/emergency/predict-traffic`,
+            {
+                method: "POST",
+
+                headers: {
+                    "Content-Type": "application/json"
+                },
+
+                body: JSON.stringify(requestBody)
+            }
+        );
+
+        const result =
+            await response.json().catch(() => ({}));
+
+        if (!response.ok) {
+
+            throw new Error(
+                result.detail ||
+                result.message ||
+                `Prediction failed with status ${response.status}`
+            );
+        }
+
+        console.log(
+            "Phase 2 prediction response:",
+            result
+        );
+
+        if (
+            result.success === false
+        ) {
+            throw new Error(
+                result.message ||
+                "Backend prediction was unsuccessful."
+            );
+        }
+
+        const predictionData =
+            result.data ?? result;
+
+        const sensorData =
+            extractPhase2SensorData(predictionData);
+
+        validatePhase2Forecasts(sensorData);
+
+        displayPhase2NormalTraffic(
+            sensorData,
+            date,
+            time
+        );
+
+        phase2PredictionMessage(
+            "Normal traffic forecast generated successfully for all three sensors.",
+            false
+        );
+
+    } catch (error) {
+
+        console.error(
+            "Phase 2 prediction error:",
+            error
+        );
+
+        phase2PredictionMessage(
+            error.message ||
+            "Unable to generate normal traffic prediction.",
+            true
+        );
+
+    } finally {
+
+        if (button) {
+            button.disabled = false;
+            button.textContent =
+                "Generate Normal Traffic Forecast";
+        }
+    }
+}
+
+
+// ------------------------------------------------------------
+// 3. EXTRACT SENSOR FORECAST DATA
+// ------------------------------------------------------------
+
+function extractPhase2SensorData(data) {
+
+    /*
+     * Supports the common response structures:
+     *
+     * data.sensor_a
+     * data.sensor_b
+     * data.sensor_c
+     *
+     * OR
+     *
+     * data.sensors = {
+     *     A: {...},
+     *     B: {...},
+     *     C: {...}
+     * }
+     *
+     * OR an array of sensor objects with role values.
+     */
+
+    let sensorA =
+        data.sensor_a ??
+        data.sensors?.A ??
+        data.sensors?.a;
+
+    let sensorB =
+        data.sensor_b ??
+        data.sensors?.B ??
+        data.sensors?.b;
+
+    let sensorC =
+        data.sensor_c ??
+        data.sensors?.C ??
+        data.sensors?.c;
+
+    if (Array.isArray(data.sensors)) {
+
+        sensorA ??= data.sensors.find(
+            sensor =>
+                ["A", "sensor_a", "a"].includes(
+                    String(sensor.role || "").toLowerCase()
+                ) ||
+                sensor.role === "A"
+        );
+
+        sensorB ??= data.sensors.find(
+            sensor =>
+                ["B", "sensor_b", "b"].includes(
+                    String(sensor.role || "").toLowerCase()
+                ) ||
+                sensor.role === "B"
+        );
+
+        sensorC ??= data.sensors.find(
+            sensor =>
+                ["C", "sensor_c", "c"].includes(
+                    String(sensor.role || "").toLowerCase()
+                ) ||
+                sensor.role === "C"
+        );
+    }
+
+    /*
+     * Also support direct forecast arrays.
+     */
+
+    return {
+        A: normalizePhase2Forecast(sensorA, "A"),
+        B: normalizePhase2Forecast(sensorB, "B"),
+        C: normalizePhase2Forecast(sensorC, "C"),
+
+        predictionStart:
+            data.prediction_start || null,
+
+        metadata:
+            data
+    };
+}
+
+
+// ------------------------------------------------------------
+// 4. NORMALIZE FORECAST STRUCTURE
+// ------------------------------------------------------------
+
+function normalizePhase2Forecast(sensor, sensorName) {
+
+    if (!sensor) {
+        throw new Error(
+            `Forecast data for Sensor ${sensorName} is missing.`
+        );
+    }
+
+    const forecast =
+        Array.isArray(sensor)
+            ? sensor
+            : (
+                sensor.forecast ||
+                sensor.predictions ||
+                sensor.values ||
+                []
+            );
+
+    if (!Array.isArray(forecast) || forecast.length === 0) {
+
+        throw new Error(
+            `No forecast values returned for Sensor ${sensorName}.`
+        );
+    }
+
+    return forecast.map((point, index) => {
+
+        const traffic =
+            typeof point === "number"
+                ? point
+                : Number(
+                    point.traffic ??
+                    point.predicted_traffic ??
+                    point.value ??
+                    point.prediction
+                );
+
+        if (!Number.isFinite(traffic)) {
+
+            throw new Error(
+                `Invalid traffic value at Sensor ${sensorName}, forecast step ${index + 1}.`
+            );
+        }
+
+        return {
+            time:
+                point.time ||
+                point.timestamp ||
+                null,
+
+            traffic:
+                traffic
+        };
+    });
+}
+
+
+// ------------------------------------------------------------
+// 5. VALIDATE FORECASTS
+// ------------------------------------------------------------
+
+function validatePhase2Forecasts(sensorData) {
+
+    const forecastA = sensorData.A;
+    const forecastB = sensorData.B;
+    const forecastC = sensorData.C;
+
+    if (
+        forecastA.length !== 12 ||
+        forecastB.length !== 12 ||
+        forecastC.length !== 12
+    ) {
+        throw new Error(
+            "Expected 12 forecast points for each sensor. " +
+            "Please verify the backend prediction response."
+        );
+    }
+}
+
+
+// ------------------------------------------------------------
+// 6. DISPLAY NORMAL TRAFFIC RESULTS
+// ------------------------------------------------------------
+
+function displayPhase2NormalTraffic(
+    sensorData,
+    date,
+    time
+) {
+
+    const results =
+        document.getElementById(
+            "phase2NormalTrafficResults"
+        );
+
+    if (!results) {
+        throw new Error(
+            "Phase 2 result section was not found in index.html."
+        );
+    }
+
+    const labels =
+        sensorData.A.map((point, index) => {
+
+            if (point.time) {
+                return point.time;
+            }
+
+            const forecastDate =
+                new Date(`${date}T${time}:00`);
+
+            forecastDate.setMinutes(
+                forecastDate.getMinutes() + (index + 1) * 5
+            );
+
+            return forecastDate.toLocaleTimeString(
+                [],
+                {
+                    hour: "2-digit",
+                    minute: "2-digit"
+                }
+            );
+        });
+
+    createPhase2NormalTrafficChart(
+        labels,
+        sensorData
+    );
+
+    populatePhase2NormalTrafficTable(
+        labels,
+        sensorData
+    );
+
+    results.style.display = "block";
+
+    results.scrollIntoView({
+        behavior: "smooth",
+        block: "start"
+    });
+}
+
+
+// ------------------------------------------------------------
+// 7. COMBINED NORMAL TRAFFIC GRAPH
+// ------------------------------------------------------------
+
+function createPhase2NormalTrafficChart(
+    labels,
+    sensorData
+) {
+
+    const canvas =
+        document.getElementById(
+            "phase2NormalTrafficChart"
+        );
+
+    if (!canvas) {
+        throw new Error(
+            "Phase 2 chart canvas was not found."
+        );
+    }
+
+    if (typeof Chart === "undefined") {
+        throw new Error(
+            "Chart.js is not loaded. Check the Chart.js script in index.html."
+        );
+    }
+
+    if (phase2NormalTrafficChart) {
+        phase2NormalTrafficChart.destroy();
+        phase2NormalTrafficChart = null;
+    }
+
+    phase2NormalTrafficChart =
+        new Chart(
+            canvas.getContext("2d"),
+            {
+                type: "line",
+
+                data: {
+
+                    labels: labels,
+
+                    datasets: [
+
+                        {
+                            label: "Sensor A - Ambulance Start",
+
+                            data:
+                                sensorData.A.map(
+                                    point => point.traffic
+                                ),
+
+                            borderColor: "#2563eb",
+
+                            backgroundColor:
+                                "rgba(37, 99, 235, 0.10)",
+
+                            borderWidth: 2.5,
+
+                            pointRadius: 4,
+
+                            pointHoverRadius: 6,
+
+                            tension: 0.25
+                        },
+
+                        {
+                            label: "Sensor B - Accident Location",
+
+                            data:
+                                sensorData.B.map(
+                                    point => point.traffic
+                                ),
+
+                            borderColor: "#ef4444",
+
+                            backgroundColor:
+                                "rgba(239, 68, 68, 0.10)",
+
+                            borderWidth: 2.5,
+
+                            pointRadius: 4,
+
+                            pointHoverRadius: 6,
+
+                            tension: 0.25
+                        },
+
+                        {
+                            label: "Sensor C - Hospital Location",
+
+                            data:
+                                sensorData.C.map(
+                                    point => point.traffic
+                                ),
+
+                            borderColor: "#16a34a",
+
+                            backgroundColor:
+                                "rgba(22, 163, 74, 0.10)",
+
+                            borderWidth: 2.5,
+
+                            pointRadius: 4,
+
+                            pointHoverRadius: 6,
+
+                            tension: 0.25
+                        }
+                    ]
+                },
+
+                options: {
+
+                    responsive: true,
+
+                    maintainAspectRatio: false,
+
+                    interaction: {
+                        mode: "index",
+                        intersect: false
+                    },
+
+                    plugins: {
+
+                        legend: {
+                            display: true,
+                            position: "bottom"
+                        },
+
+                        tooltip: {
+
+                            callbacks: {
+
+                                label: function(context) {
+
+                                    return (
+                                        `${context.dataset.label}: ` +
+                                        `${Number(context.raw).toFixed(2)}`
+                                    );
+                                }
+                            }
+                        }
+                    },
+
+                    scales: {
+
+                        x: {
+
+                            title: {
+                                display: true,
+                                text: "Forecast Time"
+                            },
+
+                            ticks: {
+                                maxTicksLimit: 12
+                            }
+                        },
+
+                        y: {
+
+                            title: {
+                                display: true,
+                                text: "Predicted Traffic"
+                            },
+
+                            beginAtZero: false
+                        }
+                    }
+                }
+            }
+        );
+}
+
+
+// ------------------------------------------------------------
+// 8. PHASE 2 FORECAST TABLE
+// ------------------------------------------------------------
+
+function populatePhase2NormalTrafficTable(
+    labels,
+    sensorData
+) {
+
+    const tbody =
+        document.getElementById(
+            "phase2NormalTrafficTableBody"
+        );
+
+    if (!tbody) {
+        return;
+    }
+
+    tbody.innerHTML = "";
+
+    for (
+        let index = 0;
+        index < sensorData.A.length;
+        index++
+    ) {
+
+        const row =
+            document.createElement("tr");
+
+        const stepCell =
+            document.createElement("td");
+
+        const timeCell =
+            document.createElement("td");
+
+        const sensorACell =
+            document.createElement("td");
+
+        const sensorBCell =
+            document.createElement("td");
+
+        const sensorCCell =
+            document.createElement("td");
+
+        stepCell.textContent =
+            `T+${(index + 1) * 5} min`;
+
+        timeCell.textContent =
+            labels[index];
+
+        sensorACell.textContent =
+            sensorData.A[index].traffic.toFixed(2);
+
+        sensorBCell.textContent =
+            sensorData.B[index].traffic.toFixed(2);
+
+        sensorCCell.textContent =
+            sensorData.C[index].traffic.toFixed(2);
+
+        row.append(
+            stepCell,
+            timeCell,
+            sensorACell,
+            sensorBCell,
+            sensorCCell
+        );
+
+        tbody.appendChild(row);
+    }
+}
+
+
+// ------------------------------------------------------------
+// 9. PHASE 2 STATUS AND ERROR MESSAGE
+// ------------------------------------------------------------
+
+function phase2PredictionMessage(
+    message,
+    isError = false
+) {
+
+    const element =
+        document.getElementById(
+            "phase2PredictionMessage"
+        );
+
+    if (!element) {
+        console.error(message);
+        return;
+    }
+
+    element.textContent = message;
+
+    element.className =
+        isError
+            ? "emergency-message error"
+            : "emergency-message success";
+
+    element.style.display = "block";
+}
+
+
+// ============================================================
+// END OF PHASE 2 NORMAL TRAFFIC PREDICTION
+// ============================================================
