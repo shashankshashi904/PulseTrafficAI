@@ -1,6 +1,6 @@
 from fastapi import APIRouter, HTTPException
-from ..schemas.prediction import PredictionRequest, PredictionResponse
-from ..services.prediction_service import (
+from ..prediction import PredictionRequest, PredictionResponse
+from ...services.prediction_service import (
     predict_traffic,
     load_sensors,
     get_sensor_street,

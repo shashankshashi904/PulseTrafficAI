@@ -9,8 +9,18 @@
     <title>PulseTraffic AI</title>
 
     <link rel="stylesheet" href="style.css">
-
+    <link
+        rel="stylesheet"
+        href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+        integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+        crossorigin=""
+    >
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script
+        src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+        integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+        crossorigin=""
+    ></script>
 </head>
 
 <body>
@@ -45,6 +55,25 @@
 
 
     <main class="page-container">
+
+        <nav class="phase-tabs">
+            <button
+                type="button"
+                id="trafficTab"
+                class="phase-tab active"
+            >
+                Traffic Prediction
+            </button>
+
+            <button
+                type="button"
+                id="emergencyTab"
+                class="phase-tab"
+            >
+                Emergency Service Prediction
+            </button>
+        
+        </nav>
 
 
         <!-- =================================================
@@ -666,6 +695,359 @@
 
             </div>
         </section>
+        <!-- PHASE 2: EMERGENCY SERVICE PREDICTION -->
+
+        <section id="emergencySection" class="emergency-section">
+
+            <div class="card">
+                <h2>Emergency Service Prediction</h2>
+
+                <p class="section-description">
+                    Report road accidents and coordinate ambulance assignment.
+                </p>
+
+                <div id="emergencyMessage" class="emergency-message"></div>
+            </div>
+
+            <!-- INCIDENT REPORTING -->
+
+            <section class="card">
+                <h2>1. Emergency Incident Reporting</h2>
+
+                <div class="emergency-form-grid">
+
+                    <div class="form-group">
+                        <label for="emIncidentType">Incident Type</label>
+
+                        <select id="emIncidentType">
+                            <option value="Road Accident">Road Accident</option>
+                            <option value="Vehicle Collision">Vehicle Collision</option>
+                            <option value="Road Blockage">Road Blockage</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="emSeverity">Severity</label>
+
+                        <select id="emSeverity">
+                            <option value="Critical">Critical</option>
+                            <option value="High" selected>High</option>
+                            <option value="Medium">Medium</option>
+                            <option value="Low">Low</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="emLocation">Region</label>
+
+                        <select id="emLocation">
+                            <option value="Alameda">Alameda</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="emSensor">Accident Location (Sensor)</label>
+
+                        <select id="emSensor">
+                            <option value="">Loading sensors...</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group full-width">
+                        <label for="emDescription">Incident Description</label>
+
+                        <textarea
+                            id="emDescription"
+                            rows="3"
+                            placeholder="Describe the accident or road blockage"
+                        ></textarea>
+                    </div>
+
+                </div>
+
+                <button
+                    type="button"
+                    id="createIncidentButton"
+                    class="emergency-button"
+                >
+                    Create Emergency Request
+                </button>
+            </section>
+
+            <!-- AMBULANCE MANAGEMENT -->
+
+            <section class="card">
+                <h2>2. Ambulance Availability</h2>
+
+                <div class="emergency-form-grid">
+
+                    <div class="form-group">
+                        <label for="emDriverName">Driver Name</label>
+
+                        <input
+                            id="emDriverName"
+                            type="text"
+                            placeholder="Demo Driver 1"
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label for="emVehicleNumber">Vehicle Number</label>
+
+                        <input
+                            id="emVehicleNumber"
+                            type="text"
+                            placeholder="DEMO-AMB-01"
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label for="emPhone">Phone Number</label>
+
+                        <input
+                            id="emPhone"
+                            type="text"
+                            placeholder="Optional for prototype"
+                        >
+                    </div>
+
+                </div>
+
+                <button
+                    type="button"
+                    id="registerAmbulanceButton"
+                    class="emergency-button"
+                >
+                    Register Ambulance
+                </button>
+
+                <div class="table-container emergency-table">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Driver</th>
+                                <th>Vehicle</th>
+                                <th>Duty Status</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="ambulanceTableBody">
+                            <tr>
+                                <td colspan="5">Loading ambulances...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- EMERGENCY REQUEST MANAGEMENT -->
+
+            <section class="card">
+                <div class="emergency-heading-row">
+                    <div>
+                        <h2>3. Emergency Requests</h2>
+
+                        <p class="section-description">
+                            Review pending incidents and assign available ambulances.
+                        </p>
+                    </div>
+
+                    <button
+                        type="button"
+                        id="refreshEmergencyButton"
+                        class="secondary-button"
+                    >
+                        Refresh
+                    </button>
+                </div>
+
+                <div class="table-container emergency-table">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Request ID</th>
+                                <th>Incident</th>
+                                <th>Severity</th>
+                                <th>Location</th>
+                                <th>Status</th>
+                                <th>Ambulance</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="emergencyRequestsBody">
+                            <tr>
+                                <td colspan="7">Loading requests...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+
+            <!-- PHASE 2: EMERGENCY JOURNEY FACILITATION -->
+            
+
+            <!-- PHASE 2: NORMAL TRAFFIC PREDICTION -->
+
+            <section id="emergencyJourneySection" class="journey-section">
+                <section class="card" id="emergencyJourneyCard">
+                    <h2>4. Emergency Journey &amp; ETA Facilitation</h2>
+                    <p class="section-description">
+                        Manage the ambulance journey from its starting sensor (A), to the incident (B),
+                        and then to the hospital (C). Generate route distance and ETA for each segment.
+                    </p>
+
+                    <div class="journey-notice">
+                        <strong>Prototype assumptions:</strong>
+                        ETA uses configurable assumed travel speeds. Traffic-clearance ETA is not yet
+                        calibrated or validated against live traffic.
+                    </div>
+
+                    <div class="emergency-form-grid journey-form-grid">
+                        <div class="form-group">
+                            <label for="journeyRequest">Assigned Emergency Request</label>
+                            <select id="journeyRequest">
+                                <option value="">Loading assigned requests...</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="journeyAmbulance">Assigned Ambulance</label>
+                            <input type="text" id="journeyAmbulance" readonly placeholder="Select an assigned request">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="journeyStage">Journey Stage</label>
+                            <input type="text" id="journeyStage" readonly value="--">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="journeySensorA">Sensor A — Ambulance Start</label>
+                            <select id="journeySensorA">
+                                <option value="">Loading sensors...</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="journeySensorB">Sensor B — Accident Location</label>
+                            <input type="text" id="journeySensorB" readonly placeholder="Locked incident sensor details">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="journeySensorC">Sensor C — Hospital Location</label>
+                            <select id="journeySensorC">
+                                <option value="">Select hospital sensor</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="journey-actions">
+                        <button type="button" id="saveSourceSensorButton" class="emergency-button">
+                            Save Ambulance Start (A)
+                        </button>
+                        <button type="button" id="generateABButton" class="emergency-button">
+                            Generate A → B Route &amp; ETA
+                        </button>
+                        <button type="button" id="markReachedButton" class="secondary-button">
+                            Mark Ambulance Reached Incident
+                        </button>
+                        <button type="button" id="saveHospitalButton" class="emergency-button">
+                            Save Hospital Sensor (C)
+                        </button>
+                        <button type="button" id="generateBCButton" class="emergency-button">
+                            Generate B → C Route &amp; ETA
+                        </button>
+                        <button type="button" id="completeJourneyButton" class="secondary-button">
+                            Complete Emergency Journey
+                        </button>
+                    </div>
+
+                    <div id="journeyMessage" class="emergency-message" aria-live="polite"></div>
+
+                    <div id="facilitationResults" class="facilitation-results" style="display:none;">
+                        <h3>Journey Segment Results</h3>
+
+                        <div class="facilitation-grid journey-metrics-grid">
+                            <div class="facilitation-metric">
+                                <span>Journey Segment</span>
+                                <strong id="resultSegment">--</strong>
+                            </div>
+                            <div class="facilitation-metric">
+                                <span>OSM Road Distance</span>
+                                <strong id="resultDistance">--</strong>
+                            </div>
+                            <div class="facilitation-metric">
+                                <span>Normal Traffic ETA</span>
+                                <strong id="resultNormalETA">--</strong>
+                            </div>
+                            <div class="facilitation-metric">
+                                <span>Clearance-Based ETA</span>
+                                <strong id="resultClearanceETA">--</strong>
+                            </div>
+                        </div>
+
+                        <section class="journey-route-section">
+                            <h3>OSM Road Route</h3>
+                            <div id="journeyRouteMap" class="journey-route-map" aria-label="OpenStreetMap route map"></div>
+                            <p id="journeyRouteFallback" class="journey-route-fallback" style="display:none;"></p>
+                        </section>
+
+                        <section class="journey-sensor-details-section">
+                            <h3>Journey Sensor Information</h3>
+                            <div class="journey-sensor-details-grid">
+                                <article class="journey-sensor-detail-card">
+                                    <h4 id="journeyStartSensorTitle">Journey Start Sensor</h4>
+                                    <div id="journeyStartSensorDetails" class="journey-sensor-detail-body">--</div>
+                                </article>
+                                <article class="journey-sensor-detail-card">
+                                    <h4 id="journeyEndSensorTitle">Journey End Sensor</h4>
+                                    <div id="journeyEndSensorDetails" class="journey-sensor-detail-body">--</div>
+                                </article>
+                            </div>
+                        </section>
+
+                        <section class="journey-traffic-section">
+                            <h3>Traffic Prediction</h3>
+                            <p class="journey-result-description">
+                                Historical traffic and the 60-minute IGSTGNN forecast for the start and end sensors.
+                                The forecast uses a fixed XTraffic test sample; timestamps label the display timeline and do not represent live observations.
+                            </p>
+                            <div class="journey-charts-grid">
+                                <article class="journey-chart-card">
+                                    <div class="journey-chart-heading">
+                                        <h4 id="journeyStartChartTitle">Journey Start Sensor</h4>
+                                        <span id="journeyStartSensorInfo">--</span>
+                                    </div>
+                                    <div class="journey-chart-wrapper">
+                                        <canvas id="journeyStartTrafficChart"></canvas>
+                                    </div>
+                                </article>
+                                <article class="journey-chart-card">
+                                    <div class="journey-chart-heading">
+                                        <h4 id="journeyEndChartTitle">Journey End Sensor</h4>
+                                        <span id="journeyEndSensorInfo">--</span>
+                                    </div>
+                                    <div class="journey-chart-wrapper">
+                                        <canvas id="journeyEndTrafficChart"></canvas>
+                                    </div>
+                                </article>
+                            </div>
+                            <div class="journey-chart-legend">
+                                <span><i class="journey-legend-line historical"></i> Historical traffic</span>
+                                <span><i class="journey-legend-line forecast"></i> IGSTGNN forecast</span>
+                            </div>
+                        </section>
+                    </div>
+                </section>
+            </section>
+            <!-- END OF EMERGENCY SERVICE PREDICTION -->
+
+
+        </section>
+
 
     </main>
 
@@ -679,6 +1061,7 @@
 
 
     <script src="app.js"></script>
+    <script src="emergency_facilitation.js"></script>
 
 </body>
 
