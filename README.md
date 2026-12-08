@@ -1,3 +1,6 @@
+Main and Phase 2 branchs - Contains both phase 1 and phase 2 implementation
+Phase 1 brnach - Contains only phase 1 implementation for readme and requirement files check in main branch
+
 Cloneing from git
 
 git clone <YOUR_GITHUB_REPOSITORY_URL>
