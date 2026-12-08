@@ -1,0 +1,32 @@
+# PulseTraffic AI - Python dependencies
+# Recommended interpreter: Python 3.11 (64-bit)
+#
+# Install:
+#   python -m pip install --upgrade pip
+#   pip install -r requirements.txt
+#
+# For NVIDIA GPU training/inference, install the PyTorch build that matches
+# the installed NVIDIA driver/CUDA runtime using the official PyTorch selector:
+# https://pytorch.org/get-started/locally/
+# Then install this file. If pip replaces torch with a CPU build, reinstall the
+# appropriate CUDA-enabled PyTorch build after installing this file.
+
+# Deep learning
+torch>=2.5,<3.0
+
+# Numerical computing and data processing
+numpy>=1.26,<2.3
+pandas>=2.2,<3.0
+scipy>=1.13,<2.0
+tqdm>=4.66,<5.0
+
+# Graph processing and geospatial routing (OSM / NetworkX / geometry)
+networkx>=3.3,<4.0
+osmnx>=2.0,<3.0
+shapely>=2.0,<3.0
+pyproj>=3.6,<4.0
+
+# Backend API
+fastapi>=0.115,<1.0
+uvicorn[standard]>=0.30,<1.0
+pydantic>=2.8,<3.0
